@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { socket } from '../socket';
 import UsernameModal from '../components/UsernameModal';
+import { useP2PTransfer } from '../hooks/useP2PTransfer';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
   Clipboard, 
@@ -31,7 +32,6 @@ import {
   UserX,
   Lock,
   Unlock,
-  Zap,
 } from 'lucide-react';
 
 const COLORS = [
@@ -102,12 +102,14 @@ export default function Room({ username, setUsername }) {
   const [isRoomLocked, setIsRoomLocked] = useState(false);
   const [isWaitingApproval, setIsWaitingApproval] = useState(false);
   const [knockRequests, setKnockRequests] = useState([]);
-  const localP2PFiles = useRef(new Map());
-  const activePeers = useRef(new Map());
-  const receivingBuffers = useRef(new Map());
-  const [p2pProgress, setP2PProgress] = useState({});
   const clipsRef = useRef([]);
   clipsRef.current = clips;
+  const { p2pProgress, shareP2PFile, downloadP2PFile } = useP2PTransfer({
+    roomId,
+    username,
+    clipsRef,
+    setClips,
+  });
 
   if (theme === "dark") {
     document.documentElement.classList.add("dark");
@@ -282,39 +284,8 @@ export default function Room({ username, setUsername }) {
       );
     });
 
-    const cancelDownload = (clipId, peerKey) => {
-      const chunks = receivingBuffers.current.get(clipId);
-      if (chunks) {
-        chunks.length = 0;
-        receivingBuffers.current.delete(clipId);
-      }
-      const p1 = activePeers.current.get(clipId);
-      if (p1) {
-        try { p1.close(); } catch {}
-        activePeers.current.delete(clipId);
-      }
-      if (peerKey) {
-        const p2 = activePeers.current.get(peerKey);
-        if (p2) {
-          try { p2.close(); } catch {}
-          activePeers.current.delete(peerKey);
-        }
-      }
-      setP2PProgress((prev) => {
-        if (prev[clipId]?.status === 'downloading' || prev[clipId]?.status === 'connecting') {
-          toast.warn("Download cancelled: Sender disconnected.", { toastId: `p2p-cancel-${clipId}` });
-          const next = { ...prev };
-          delete next[clipId];
-          return next;
-        }
-        return prev;
-      });
-    };
-
     socket.on("clip-deleted", ({ clipId }) => {
       setClips((prev) => prev.filter((c) => c.id !== clipId));
-      localP2PFiles.current.delete(clipId);
-      cancelDownload(clipId);
     });
 
     socket.on("room-not-found", ({ message }) => {
@@ -360,107 +331,6 @@ export default function Room({ username, setUsername }) {
       navigate('/');
     });
 
-    const saveBlob = (chunks, name, type) => {
-      const blob = new Blob(chunks, { type: type || "application/octet-stream" });
-      chunks.length = 0;
-      const url = URL.createObjectURL(blob);
-      const a = Object.assign(document.createElement("a"), { href: url, download: name });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-    };
-
-    socket.on("p2p-request-file", async ({ clipId, senderName, requesterSocketId }) => {
-      if (senderName !== username) return;
-      const file = localP2PFiles.current.get(clipId);
-      if (!file) return;
-
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-      activePeers.current.set(`${clipId}-${requesterSocketId}`, pc);
-      pc.onicecandidate = (e) => e.candidate && socket.emit("p2p-signal", { targetSocketId: requesterSocketId, signalData: { candidate: e.candidate }, clipId });
-
-      const dc = pc.createDataChannel("fileTransfer");
-      dc.binaryType = "arraybuffer";
-      dc.bufferedAmountLowThreshold = 1024 * 1024;
-      dc.onopen = async () => {
-        const CHUNK = 64 * 1024;
-        let offset = 0;
-        while (offset < file.size) {
-          if (dc.bufferedAmount > 4 * 1024 * 1024) await new Promise((r) => { dc.onbufferedamountlow = r; });
-          if (dc.readyState !== "open") return;
-          const buf = await file.slice(offset, offset + CHUNK).arrayBuffer();
-          dc.send(buf);
-          offset += buf.byteLength;
-        }
-        if (dc.readyState === "open") dc.send(JSON.stringify({ type: "EOF" }));
-      };
-
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      socket.emit("p2p-signal", { targetSocketId: requesterSocketId, signalData: { sdp: offer }, clipId });
-    });
-
-    socket.on("p2p-signal", async ({ senderSocketId, signalData, clipId }) => {
-      const peerKey = `${clipId}-${senderSocketId}`;
-      let peer = activePeers.current.get(clipId) || activePeers.current.get(peerKey);
-
-      if (signalData.sdp?.type === "offer") {
-        const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-        activePeers.current.set(clipId, pc);
-        activePeers.current.set(peerKey, pc);
-        pc.onicecandidate = (e) => e.candidate && socket.emit("p2p-signal", { targetSocketId: senderSocketId, signalData: { candidate: e.candidate }, clipId });
-
-        pc.oniceconnectionstatechange = () => {
-          if (["disconnected", "failed", "closed"].includes(pc.iceConnectionState)) {
-            cancelDownload(clipId, peerKey);
-          }
-        };
-
-        const chunks = [];
-        receivingBuffers.current.set(clipId, chunks);
-        let bytes = 0;
-        pc.ondatachannel = (e) => {
-          const dc = e.channel;
-          dc.binaryType = "arraybuffer";
-          dc.onmessage = (evt) => {
-            if (typeof evt.data === "string") {
-              try {
-                if (JSON.parse(evt.data).type === "EOF") {
-                  const clip = clipsRef.current.find((c) => c.id === clipId);
-                  const fileName = clip?.file?.name || "downloaded-file";
-                  saveBlob(chunks, fileName, clip?.file?.mimeType);
-                  receivingBuffers.current.delete(clipId);
-                  setP2PProgress((prev) => ({ ...prev, [clipId]: { progress: 100, status: "completed" } }));
-                  toast.success(`"${fileName}" downloaded!`);
-                  try { pc.close(); } catch {}
-                  activePeers.current.delete(clipId);
-                  activePeers.current.delete(peerKey);
-                  return;
-                }
-              } catch {}
-            }
-            chunks.push(evt.data);
-            bytes += evt.data.byteLength || 0;
-            const total = clipsRef.current.find((c) => c.id === clipId)?.file?.size || 1;
-            setP2PProgress((prev) => ({
-              ...prev,
-              [clipId]: { progress: Math.min(99, Math.round((bytes / total) * 100)), status: "downloading" }
-            }));
-          };
-        };
-
-        await pc.setRemoteDescription(new RTCSessionDescription(signalData.sdp));
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        socket.emit("p2p-signal", { targetSocketId: senderSocketId, signalData: { sdp: answer }, clipId });
-        return;
-      }
-
-      if (peer) {
-        if (signalData.sdp) await peer.setRemoteDescription(new RTCSessionDescription(signalData.sdp));
-        if (signalData.candidate) await peer.addIceCandidate(new RTCIceCandidate(signalData.candidate)).catch(() => {});
-      }
-    });
-
     window.addEventListener("paste", handlePaste);
 
     return () => {
@@ -480,17 +350,6 @@ export default function Room({ username, setUsername }) {
       socket.off("clip-deleted");
       socket.off("room-not-found");
       socket.off("kicked-from-room");
-      socket.off("p2p-request-file");
-      socket.off("p2p-signal");
-      activePeers.current.forEach((p) => {
-        try { p.close(); } catch {}
-      });
-      activePeers.current.clear();
-      localP2PFiles.current.clear();
-      receivingBuffers.current.forEach((chunks) => {
-        chunks.length = 0;
-      });
-      receivingBuffers.current.clear();
       window.removeEventListener("paste", handlePaste);
       socket.disconnect();
     };
@@ -567,12 +426,6 @@ export default function Room({ username, setUsername }) {
     fileInputRef.current?.click();
   };
 
-  const handleP2PDownload = (clip) => {
-    const clipId = clip.id;
-    setP2PProgress((prev) => ({ ...prev, [clipId]: { progress: 0, status: 'connecting' } }));
-    socket.emit("p2p-request-file", { clipId, senderName: clip.sender });
-  };
-
   function processFiles(files) {
     if (!username) return;
     const MAX_SERVER_SIZE = 500 * 1024 * 1024; // 500 MB server limit
@@ -584,28 +437,8 @@ export default function Room({ username, setUsername }) {
         return;
       }
 
-      const isP2P = file.size > MAX_SERVER_SIZE;
-      if (isP2P) {
-        const clipId = `p2p-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
-        localP2PFiles.current.set(clipId, file);
-
-        const p2pClip = {
-          id: clipId,
-          sender: username,
-          type: 'file',
-          content: '',
-          file: {
-            name: file.name,
-            size: file.size,
-            mimeType: file.type || 'application/octet-stream',
-            isP2P: true,
-          },
-          createdAt: Date.now(),
-        };
-
-        setClips((prev) => [p2pClip, ...prev]);
-        socket.emit("send-clip", p2pClip);
-        toast.info(`"${file.name}" shared via P2P. Keep tab open.`);
+      if (file.size > MAX_SERVER_SIZE) {
+        shareP2PFile(file);
         return;
       }
 
@@ -1273,7 +1106,7 @@ export default function Room({ username, setUsername }) {
                                   </span>
                                   <button
                                     type="button"
-                                    onClick={() => handleP2PDownload(clip)}
+                                    onClick={() => downloadP2PFile(clip)}
                                     className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                                   >
                                     Re-download
@@ -1282,7 +1115,7 @@ export default function Room({ username, setUsername }) {
                               ) : (
                                 <button
                                   type="button"
-                                  onClick={() => handleP2PDownload(clip)}
+                                  onClick={() => downloadP2PFile(clip)}
                                   className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white text-xs font-semibold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
                                 >
                                   <Download className="w-3.5 h-3.5" />

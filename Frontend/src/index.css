@@ -2,23 +2,129 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-accent: #10B981;
+
+  --color-light-primary: #005D42;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #047857;
+  --color-light-on-primary-container: #9FFDD3;
+  --color-light-secondary: #446556;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #C3E8D4;
+  --color-light-on-secondary-container: #486A5A;
+  --color-light-surface: #F6FBF5;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F0F5F0;
+  --color-light-surface-container: #EBEFEA;
+  --color-light-surface-container-high: #E5E9E4;
+  --color-light-surface-container-highest: #DFE4DF;
+  --color-light-on-surface: #181D1A;
+  --color-light-on-surface-variant: #3E4943;
+  --color-light-outline: #6E7A73;
+  --color-light-outline-variant: #BDC9C1;
+
+  --color-dark-primary: #7BD8B1;
+  --color-dark-on-primary: #003827;
+  --color-dark-primary-container: #047857;
+  --color-dark-on-primary-container: #9FFDD3;
+  --color-dark-secondary: #AACFBC;
+  --color-dark-on-secondary: #153629;
+  --color-dark-secondary-container: #2F5041;
+  --color-dark-on-secondary-container: #9CC0AE;
+  --color-dark-surface: #101412;
+  --color-dark-surface-container-lowest: #0A0F0D;
+  --color-dark-surface-container-low: #181D1A;
+  --color-dark-surface-container: #1C211E;
+  --color-dark-surface-container-high: #262B28;
+  --color-dark-surface-container-highest: #313633;
+  --color-dark-on-surface: #DFE4DF;
+  --color-dark-on-surface-variant: #BDC9C1;
+  --color-dark-outline: #88938C;
+  --color-dark-outline-variant: #3E4943;
+
+  --font-display: "Outfit", sans-serif;
+  --font-headline: "Outfit", sans-serif;
+  --font-title: "Geist", sans-serif;
+  --font-body: "Geist", "Plus Jakarta Sans", sans-serif;
+  --font-label: "Geist", sans-serif;
+  --font-mono: "Geist Mono", monospace;
+
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 3.15rem;
+  --text-display-lg--letter-spacing: -0.055rem;
+  --text-display-lg--font-weight: 600;
+
+  --text-display-lg-mobile: 1.875rem;
+  --text-display-lg-mobile--line-height: 2.25rem;
+  --text-display-lg-mobile--letter-spacing: -0.03rem;
+  --text-display-lg-mobile--font-weight: 600;
+
+  --text-headline-md: 1.375rem;
+  --text-headline-md--line-height: 1.75rem;
+  --text-headline-md--letter-spacing: -0.015rem;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.5rem;
+  --text-title-lg--letter-spacing: -0.01rem;
+  --text-title-lg--font-weight: 600;
+
+  --text-body-lg: 0.95rem;
+  --text-body-lg--line-height: 1.45rem;
+
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.25rem;
+
+  --text-body-sm: 0.75rem;
+  --text-body-sm--line-height: 1rem;
+
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-md: 0.75rem;
+  --text-label-md--line-height: 1rem;
+  --text-label-md--letter-spacing: 0.0125rem;
+  --text-label-md--font-weight: 500;
+
+  --text-mono-md: 0.875rem;
+  --text-mono-md--line-height: 1.25rem;
+  --text-mono-md--font-weight: 500;
+
+  --text-mono-sm: 0.75rem;
+  --text-mono-sm--line-height: 1rem;
+}
+
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 antialiased selection:bg-indigo-500 selection:text-white;
+    @apply bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container;
   }
   .dark body {
-    @apply bg-slate-950 text-slate-100;
+    @apply bg-dark-surface text-dark-on-surface selection:bg-dark-secondary-container selection:text-dark-on-secondary-container;
   }
 }
 
-.sleek-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+@supports not selector(::-webkit-scrollbar) {
+  .sleek-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+  }
+
+  .dark .sleek-scrollbar {
+    scrollbar-color: rgba(71, 85, 105, 0.5) transparent;
+  }
 }
 
 .sleek-scrollbar::-webkit-scrollbar {
   width: 5px;
   height: 5px;
+}
+
+.sleek-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .sleek-scrollbar::-webkit-scrollbar-track {
@@ -34,14 +140,59 @@
   background: rgba(148, 163, 184, 0.7);
 }
 
-.dark .sleek-scrollbar {
-  scrollbar-color: rgba(71, 85, 105, 0.5) transparent;
-}
-
 .dark .sleek-scrollbar::-webkit-scrollbar-thumb {
   background: rgba(71, 85, 105, 0.5);
 }
 
 .dark .sleek-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.8);
+}
+
+:root {
+  --toastify-font-family: var(--font-body);
+  --toastify-color-light: var(--color-light-surface-container-lowest);
+  --toastify-text-color-light: var(--color-light-on-surface);
+  --toastify-color-info: var(--color-light-primary);
+  --toastify-color-success: var(--color-light-primary);
+  --toastify-color-warning: #B45309;
+  --toastify-color-error: #BA1A1A;
+  --toastify-color-progress-info: var(--color-light-primary);
+  --toastify-color-progress-success: var(--color-accent);
+  --toastify-color-progress-warning: #D97706;
+  --toastify-color-progress-error: #BA1A1A;
+}
+
+.dark {
+  --toastify-color-light: var(--color-dark-surface-container-low);
+  --toastify-text-color-light: var(--color-dark-on-surface);
+  --toastify-color-info: var(--color-dark-primary);
+  --toastify-color-success: var(--color-dark-primary);
+  --toastify-color-warning: #FBBF24;
+  --toastify-color-error: #FFB4AB;
+  --toastify-color-progress-info: var(--color-dark-primary);
+  --toastify-color-progress-success: var(--color-dark-primary);
+  --toastify-color-progress-warning: #FBBF24;
+  --toastify-color-progress-error: #FFB4AB;
+}
+
+.Toastify__toast {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-light-outline-variant);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.dark .Toastify__toast {
+  border-color: var(--color-dark-outline-variant);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+}
+
+.Toastify__close-button {
+  color: var(--color-light-on-surface-variant);
+  opacity: 0.7;
+}
+
+.dark .Toastify__close-button {
+  color: var(--color-dark-on-surface-variant);
 }

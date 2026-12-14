@@ -95,6 +95,7 @@ export default function Room({ username, setUsername }) {
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isInputExpanded, setIsInputExpanded] = useState(false);
   const dragCounter = useRef(0);
 
   const [isRoomCreator, setIsRoomCreator] = useState(false);
@@ -110,6 +111,18 @@ export default function Room({ username, setUsername }) {
     clipsRef,
     setClips,
   });
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 144)}px`;
+    if (!newContent || (newContent.length < 35 && !newContent.includes('\n'))) {
+      setIsInputExpanded(false);
+    } else if (newContent.includes('\n') || el.scrollHeight > 48) {
+      setIsInputExpanded(true);
+    }
+  }, [newContent, isInputExpanded]);
 
   if (theme === "dark") {
     document.documentElement.classList.add("dark");
@@ -598,7 +611,7 @@ export default function Room({ username, setUsername }) {
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
-      className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200 relative overflow-x-hidden"
+      className="h-dvh overflow-hidden bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body flex flex-col transition-colors duration-200 relative"
     >
       <UsernameModal 
         isOpen={!username} 
@@ -608,16 +621,16 @@ export default function Room({ username, setUsername }) {
       />
 
       {isDragging && (
-        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none transition-all">
-          <div className="w-full max-w-md bg-white/95 dark:bg-slate-900/95 border-2 border-dashed border-indigo-500 rounded-3xl p-8 sm:p-10 shadow-2xl flex flex-col items-center justify-center text-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center animate-bounce shadow-sm">
+        <div className="fixed inset-0 z-50 bg-dark-surface-container-lowest/75 backdrop-blur-sm flex items-center justify-center p-4 pointer-events-none transition-all">
+          <div className="w-full max-w-md bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-dashed border-light-primary dark:border-dark-primary rounded-xl p-8 sm:p-10 shadow-2xl flex flex-col items-center justify-center text-center gap-4">
+            <div className="w-16 h-16 rounded-xl bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center animate-bounce shadow-sm">
               <UploadCloud className="w-8 h-8" />
             </div>
             <div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              <h3 className="font-headline text-lg sm:text-xl font-bold text-light-on-surface dark:text-dark-on-surface">
                 Drop files anywhere to share
               </h3>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="font-body text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
                 Images, documents, or PDFs up to 500MB each
               </p>
             </div>
@@ -627,11 +640,13 @@ export default function Room({ username, setUsername }) {
 
       {isQrCodeOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-xs sm:max-w-sm bg-white rounded-2xl border border-slate-200 p-6 shadow-xl relative">
-            <X onClick={() => setIsQrCodeOpen(false)} className="absolute cursor-pointer top-3 right-3 w-5 h-5 text-black" />
-            <p className="mt-4 mb-2 text-center font-semibold text-slate-900">Scan the QR code to join the room</p>
+          <div className="w-full max-w-xs sm:max-w-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-xl border border-light-outline-variant dark:border-dark-outline-variant p-6 shadow-xl relative">
+            <X onClick={() => setIsQrCodeOpen(false)} className="absolute cursor-pointer top-3 right-3 w-5 h-5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface" />
+            <p className="mt-4 mb-2 text-center font-headline font-semibold text-light-on-surface dark:text-dark-on-surface">Scan the QR code to join the room</p>
             <div className="mt-4 mb-4 flex items-center justify-center"> 
-              <QRCodeSVG value={window.location.href} size={220} />
+              <div className="bg-white p-3 rounded-lg">
+                <QRCodeSVG value={window.location.href} size={220} />
+              </div>
             </div>
           </div>
         </div>
@@ -639,17 +654,17 @@ export default function Room({ username, setUsername }) {
 
       {/* Waiting Room Modal (when room is locked) */}
       {isWaitingApproval && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
-          <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-4 animate-in fade-in zoom-in-95">
-            <div className="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center animate-pulse">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark-surface-container-lowest/85 backdrop-blur-sm">
+          <div className="w-full max-w-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-xl p-6 sm:p-8 border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl text-center space-y-4 animate-in fade-in zoom-in-95">
+            <div className="w-14 h-14 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center animate-pulse">
               <Lock className="w-7 h-7" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="font-headline text-base sm:text-lg font-bold text-light-on-surface dark:text-dark-on-surface">
                 Room is Locked
               </h3>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                Waiting for the host to admit you into <span className="font-mono font-semibold text-indigo-500">#{roomId}</span>...
+              <p className="font-body text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1.5 leading-relaxed">
+                Waiting for the host to admit you into <span className="font-mono font-semibold text-light-primary dark:text-dark-primary">#{roomId}</span>...
               </p>
             </div>
             <button
@@ -658,7 +673,7 @@ export default function Room({ username, setUsername }) {
                 socket.emit("cancel-knock", { roomId, memberKey: getMemberKey() });
                 navigate('/');
               }}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container rounded-full transition cursor-pointer"
             >
               Cancel and Leave
             </button>
@@ -666,38 +681,38 @@ export default function Room({ username, setUsername }) {
         </div>
       )}
 
-      <div className={`flex-1 flex flex-col transition-all duration-200 ${!username || isWaitingApproval ? 'pointer-events-none select-none blur-xs opacity-50' : ''}`}>
-        <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+      <div className={`flex-1 min-h-0 flex flex-col transition-all duration-200 ${!username || isWaitingApproval ? 'pointer-events-none select-none blur-xs opacity-50' : ''}`}>
+        <header className="shrink-0 relative z-40 w-full border-b border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-4">
             <div className="flex items-center gap-1.5 sm:gap-3 shrink min-w-0">
 
-              <span className="flex items-center gap-1.5 text-slate-900 dark:text-white font-bold tracking-tight shrink-0">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shadow-indigo-500/20">
+              <span className="flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface font-headline font-bold tracking-tight shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
                   <Clipboard className="w-4 h-4" />
                 </div>
-                <span className="hidden md:inline text-sm font-bold">Shared Clipboard</span>
+                <span className="hidden md:inline text-base font-semibold">Shared Clipboard</span>
               </span>
 
-              <span className="hidden sm:inline text-slate-300 dark:text-slate-700">/</span>
+              <span className="hidden sm:inline text-light-outline-variant dark:text-dark-outline-variant">/</span>
 
-              <div className="flex items-center gap-1 sm:gap-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 sm:px-2.5 py-1 rounded-lg shrink-0">
-                <span className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 truncate max-w-21.25 sm:max-w-none">
+              <div className="flex items-center gap-1 sm:gap-1.5 bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-2.5 py-1 rounded-full shrink-0">
+                <span className="text-xs font-mono font-semibold text-light-primary dark:text-dark-primary truncate max-w-21.25 sm:max-w-none">
                   #{roomId}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyRoomLink}
-                  className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5 rounded transition cursor-pointer shrink-0"
+                  className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface p-0.5 rounded-full transition cursor-pointer shrink-0"
                   title="Copy Room Link"
                 >
-                  {copiedRoomLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5" />}
+                  {copiedRoomLink ? <Check className="w-3.5 h-3.5 text-accent" /> : <Share2 className="w-3.5 h-3.5" />}
                 </button>
               </div>
 
               <button
                 type="button"
                 onClick={() => setIsQrCodeOpen(true)}
-                className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition cursor-pointer shrink-0"
+                className="p-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container rounded-full transition cursor-pointer shrink-0"
                 title="Show QR Code"
               >
                 <QrCodeIcon className="w-4 h-4" />
@@ -706,14 +721,14 @@ export default function Room({ username, setUsername }) {
               <div className="flex select-none items-center flex-col relative">
                 <div 
                   onClick={() => setShowUsers(!showUsers)} 
-                  className={`cursor-pointer flex items-center gap-1 sm:gap-1.5 text-xs font-medium px-2 sm:px-2.5 py-1 rounded-full border transition ${
+                  className={`cursor-pointer flex items-center gap-1 sm:gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border transition ${
                     knockRequests.length > 0 && isRoomCreator
                       ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-600 dark:text-amber-400 shadow-xs'
-                      : 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/50 dark:border-emerald-800/50'
+                      : 'text-light-on-secondary-container dark:text-dark-on-secondary-container bg-light-secondary-container dark:bg-dark-secondary-container border-light-outline-variant dark:border-dark-outline-variant'
                   }`}
                   title="Click to view online users"
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${knockRequests.length > 0 && isRoomCreator ? 'bg-amber-500 animate-ping' : 'bg-emerald-500 animate-pulse'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${knockRequests.length > 0 && isRoomCreator ? 'bg-amber-500 animate-ping' : 'bg-light-primary dark:bg-dark-primary animate-pulse'}`} />
                   <span>{usersOnline.length} <span className="hidden sm:inline">Online</span></span>
                   {knockRequests.length > 0 && isRoomCreator && (
                     <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white font-bold text-[10px] leading-none animate-pulse">
@@ -723,10 +738,10 @@ export default function Room({ username, setUsername }) {
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showUsers ? 'rotate-180' : ''}`} />
                 </div>
                 {showUsers && (
-                  <div className="absolute top-8 left-0 sm:left-auto w-64 sm:w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-1.5 max-h-72 overflow-y-auto sleek-scrollbar space-y-1 z-50">
+                  <div className="absolute top-8 left-0 sm:left-auto w-64 sm:w-72 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl shadow-xl p-1.5 max-h-72 overflow-y-auto sleek-scrollbar space-y-1 z-50">
                     {/* Knock Requests Section for Host */}
                     {knockRequests.length > 0 && isRoomCreator && (
-                      <div className="border-b border-slate-100 dark:border-slate-800 pb-1.5 mb-1.5 space-y-1">
+                      <div className="border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 pb-1.5 mb-1.5 space-y-1">
                         <div className="px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase text-amber-600 dark:text-amber-400 flex items-center justify-between">
                           <span>Requests to Join</span>
                           <span className="text-[10px] font-normal normal-case text-amber-500">
@@ -736,13 +751,13 @@ export default function Room({ username, setUsername }) {
                         {knockRequests.map((req) => (
                           <div
                             key={req.memberKey || req.socketId}
-                            className="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/40"
+                            className="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/40"
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 shadow-2xs">
+                              <div className="w-6 h-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-bold text-[10px] shrink-0">
                                 {req.username.charAt(0).toUpperCase()}
                               </div>
-                              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                              <span className="text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
                                 {req.username}
                               </span>
                             </div>
@@ -750,14 +765,14 @@ export default function Room({ username, setUsername }) {
                               <button
                                 type="button"
                                 onClick={() => handleDenyKnock(req.socketId, req.memberKey)}
-                                className="px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-md transition cursor-pointer"
+                                className="px-2 py-0.5 text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container rounded-full transition cursor-pointer"
                               >
                                 Deny
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleApproveKnock(req.socketId, req.memberKey)}
-                                className="px-2.5 py-0.5 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 rounded-md shadow-xs transition cursor-pointer"
+                                className="px-2.5 py-0.5 text-[11px] font-semibold bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:opacity-90 active:scale-95 rounded-full transition cursor-pointer"
                               >
                                 Admit
                               </button>
@@ -779,24 +794,24 @@ export default function Room({ username, setUsername }) {
                       return (
                         <div 
                           key={userObj.socketId || index} 
-                          className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition group"
+                          className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition group"
                         >
-                          <div className={`w-6 h-6 rounded-full ${getSenderColor(name)} text-white flex items-center justify-center font-bold text-[10px] shrink-0 shadow-2xs`}>
+                          <div className={`w-6 h-6 rounded-full ${getSenderColor(name)} text-white flex items-center justify-center font-bold text-[10px] shrink-0`}>
                             {(name).charAt(0).toUpperCase()}
                           </div>
                           <div className="flex items-center justify-between min-w-0 flex-1 gap-1.5">
-                            <span className="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+                            <span className="text-xs font-medium text-light-on-surface dark:text-dark-on-surface truncate">
                               {name}
                             </span>
                             <div className="flex items-center gap-1 shrink-0">
                               {isAdmin && (
-                                <span className="flex items-center gap-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded-md border border-amber-200/40 dark:border-amber-800/40" title="Room Admin">
+                                <span className="flex items-center gap-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded-full border border-amber-200/40 dark:border-amber-800/40" title="Room Admin">
                                   <Crown className="w-2.5 h-2.5 text-amber-500" />
                                   Admin
                                 </span>
                               )}
                               {isMe && (
-                                <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 rounded-md border border-indigo-200/40 dark:border-indigo-800/40">
+                                <span className="text-[10px] font-semibold text-light-on-secondary-container dark:text-dark-on-secondary-container bg-light-secondary-container dark:bg-dark-secondary-container px-1.5 py-0.5 rounded-full">
                                   You
                                 </span>
                               )}
@@ -807,7 +822,7 @@ export default function Room({ username, setUsername }) {
                                     e.stopPropagation();
                                     handleKickUser(userObj.socketId, name);
                                   }}
-                                  className="p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition cursor-pointer"
+                                  className="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-full transition cursor-pointer"
                                   title={`Kick ${name}`}
                                 >
                                   <UserX className="w-3.5 h-3.5" />
@@ -829,10 +844,10 @@ export default function Room({ username, setUsername }) {
                 <button
                   type="button"
                   onClick={handleToggleLock}
-                  className={`p-1.5 sm:p-2 rounded-lg sm:rounded-xl border transition cursor-pointer shrink-0 flex items-center justify-center ${
+                  className={`p-2 rounded-full border transition cursor-pointer shrink-0 flex items-center justify-center ${
                     isRoomLocked
                       ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-600 dark:text-amber-400'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800'
+                      : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container border-light-outline-variant dark:border-dark-outline-variant'
                   }`}
                   title={isRoomLocked ? "Room is Locked (New users must ask to join). Click to Unlock" : "Room is Open. Click to Lock"}
                 >
@@ -842,16 +857,16 @@ export default function Room({ username, setUsername }) {
 
               <button 
                 type="button"
-                className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 transition cursor-pointer"
+                className="p-2 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant transition cursor-pointer"
                 title={isNotificationsMuted ? "Unmute Notifications" : "Mute Notifications"}
                 onClick={() => setIsNotificationsMuted(!isNotificationsMuted)}
               >
-                {isNotificationsMuted ? <BellOff className="w-4 h-4 text-amber-400" /> : <Bell className="w-4 h-4" />}
+                {isNotificationsMuted ? <BellOff className="w-4 h-4 text-amber-500" /> : <Bell className="w-4 h-4" />}
               </button>
 
               <button 
                 type="button"
-                className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 transition cursor-pointer"
+                className="p-2 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant transition cursor-pointer"
                 title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 onClick={() => {
                   if (theme === "dark") {
@@ -863,14 +878,14 @@ export default function Room({ username, setUsername }) {
                   }
                 }}
               >
-                {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+                {theme === "dark" ? <Sun className="w-4 h-4 text-dark-primary" /> : <Moon className="w-4 h-4" />}
               </button>
 
-              <div className="flex items-center gap-1.5 pl-1 sm:pl-2 border-l border-slate-200 dark:border-slate-800" title={`Logged in as ${username}`}>
-                <div className={`w-7 h-7 rounded-full ${getSenderColor(username || '')} text-white flex items-center justify-center font-bold text-xs shadow-2xs shrink-0`}>
+              <div className="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant" title={`Logged in as ${username}`}>
+                <div className="w-6 h-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md flex items-center justify-center shrink-0">
                   {(username || '?').charAt(0).toUpperCase()}
                 </div>
-                <span className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hidden sm:inline max-w-22.5 truncate">
+                <span className="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface hidden sm:inline max-w-22.5 truncate">
                   {username}
                 </span>
               </div>
@@ -878,7 +893,7 @@ export default function Room({ username, setUsername }) {
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg sm:rounded-xl text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 border border-red-200/60 dark:border-red-800/60 transition cursor-pointer"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 border border-red-200/60 dark:border-red-800/60 transition cursor-pointer"
                 title="Leave Room"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -888,80 +903,87 @@ export default function Room({ username, setUsername }) {
           </div>
         </header>
 
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-2.5 sm:p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs">
-            <form onSubmit={handlePostClip} className="flex flex-col sm:flex-row items-stretch sm:items-end gap-2 sm:gap-2.5">
-              <div className="flex-1 relative flex items-center">
-                <input 
-                  type="file" 
-                  ref={fileInputRef} 
-                  onChange={handleFileChange} 
-                  multiple 
-                  className="hidden" 
-                />
-                <textarea
-                  ref={textareaRef}
-                  value={newContent}
-                  disabled={!username}
-                  onChange={(e) => setNewContent(e.target.value)}
-                  placeholder="Type or paste text, code, or link..."
-                  rows={Math.min(Math.max(newContent.split('\n').length, 1), 6)}
-                  className="w-full pl-3 pr-18 sm:pr-22 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 resize-none sleek-scrollbar transition-all font-sans min-h-11.5 disabled:opacity-50 disabled:cursor-not-allowed leading-relaxed"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handlePostClip(e);
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={handlePasteFromClipboard}
-                  disabled={!username}
-                  className="absolute right-2 top-2.5 px-2 sm:px-2.5 py-1 text-xs font-medium bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg border border-slate-200 dark:border-slate-600 shadow-2xs transition flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  title="Paste from device clipboard"
-                >
-                  <ClipboardPaste className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
-                  <span className="text-[11px] sm:text-xs">Paste</span>
-                </button>
-              </div>
+        <div className="shrink-0 w-full border-b border-light-outline-variant/40 dark:border-dark-outline-variant/40 z-30">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-3.5 pb-3.5">
+            <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-2xl p-2 sm:p-2.5 border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary focus-within:ring-1 focus-within:ring-light-primary dark:focus-within:ring-dark-primary transition-colors">
+              <form onSubmit={handlePostClip} className={`flex flex-col gap-2 ${isInputExpanded ? 'items-stretch' : 'sm:flex-row sm:items-center'}`}>
+                <div className="flex-1 flex items-center min-w-0">
+                  <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    onChange={handleFileChange} 
+                    multiple 
+                    className="hidden" 
+                  />
+                  <textarea
+                    ref={textareaRef}
+                    value={newContent}
+                    disabled={!username}
+                    onChange={(e) => setNewContent(e.target.value)}
+                    placeholder="Type or paste text, code, or link..."
+                    rows={1}
+                    className="w-full px-3 py-1.5 bg-transparent border-0 text-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70 focus:outline-none focus:ring-0 resize-none sleek-scrollbar overflow-y-auto max-h-36 font-body min-h-9 disabled:opacity-50 disabled:cursor-not-allowed leading-relaxed"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handlePostClip(e);
+                      }
+                    }}
+                  />
+                </div>
 
-              <div className="flex items-center gap-2 justify-end sm:justify-start shrink-0">
-                <button
-                  type="button"
-                  onClick={handlePaperclipClick}
-                  disabled={!username}
-                  className="h-11.5 px-3 sm:px-4 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-xs font-medium shrink-0"
-                  title="Attach file (up to 2GB; files over 500MB stream via P2P)"
-                >
-                  <Paperclip className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-                  <span className="hidden sm:inline">Attach</span>
-                </button>
+                <div className="flex items-center gap-1.5 justify-end shrink-0">
+                  <button
+                    type="button"
+                    onClick={handlePasteFromClipboard}
+                    disabled={!username}
+                    className="h-9 px-3.5 bg-light-surface-container-low dark:bg-dark-surface-container hover:bg-light-secondary-container dark:hover:bg-dark-secondary-container text-light-on-surface dark:text-dark-on-surface hover:text-light-on-secondary-container dark:hover:text-dark-on-secondary-container rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-transparent transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-xs font-medium shrink-0"
+                    title="Paste from device clipboard"
+                  >
+                    <ClipboardPaste className="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" />
+                    <span>Paste</span>
+                  </button>
 
-                <button
-                  type="submit"
-                  disabled={!username || !newContent.trim()}
-                  className="h-11.5 px-4 sm:px-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold shrink-0 shadow-sm shadow-indigo-500/20 active:scale-95"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Share</span>
-                </button>
-              </div>
-            </form>
+                  <button
+                    type="button"
+                    onClick={handlePaperclipClick}
+                    disabled={!username}
+                    className="h-9 px-3.5 bg-light-surface-container-low dark:bg-dark-surface-container hover:bg-light-secondary-container dark:hover:bg-dark-secondary-container text-light-on-surface dark:text-dark-on-surface hover:text-light-on-secondary-container dark:hover:text-dark-on-secondary-container rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-transparent transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-xs font-medium shrink-0"
+                    title="Attach file (up to 2GB; files over 500MB stream via P2P)"
+                  >
+                    <Paperclip className="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" />
+                    <span>Attach</span>
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={!username || !newContent.trim()}
+                    className="h-9 px-4 bg-light-primary dark:bg-dark-primary hover:bg-light-primary-container dark:hover:opacity-90 text-light-on-primary dark:text-dark-on-primary rounded-full transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold shrink-0"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Share</span>
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
+        </div>
+
+        <main className="flex-1 min-h-0 overflow-y-auto sleek-scrollbar w-full">
+          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 pb-6 flex flex-col">
 
           {isLoading ? (
-            <div className="flex-1 flex flex-col items-center justify-center py-20 text-slate-400">
-              <Loader2 className="w-8 h-8 animate-spin text-indigo-500 mb-3" />
+            <div className="flex-1 flex flex-col items-center justify-center py-20 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <Loader2 className="w-8 h-8 animate-spin text-light-primary dark:text-dark-primary mb-3" />
               <p className="text-sm">Loading clips...</p>
             </div>
           ) : clips.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center py-20 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-500 flex items-center justify-center mb-4">
+              <div className="w-16 h-16 rounded-xl bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center mb-4">
                 <Clipboard className="w-8 h-8" />
               </div>
-              <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">No clips shared yet</h3>
-              <p className="text-xs text-slate-400 mt-1 max-w-xs">
+              <h3 className="font-headline text-base font-semibold text-light-on-surface dark:text-dark-on-surface">No clips shared yet</h3>
+              <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1 max-w-xs">
                 Be the first to share text, code, images, or files in this room!
               </p>
             </div>
@@ -977,23 +999,23 @@ export default function Room({ username, setUsername }) {
                 return (
                   <div
                     key={clip.id}
-                    className={`break-inside-avoid mb-3.5 w-full bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-xs flex flex-col gap-3 group relative transition-all duration-200 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 max-h-96 overflow-hidden ${
+                    className={`break-inside-avoid mb-3.5 w-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-xl p-4 flex flex-col gap-3 group relative transition-colors duration-200 hover:border-light-primary/60 dark:hover:border-dark-primary/60 max-h-96 overflow-hidden ${
                       isUploading
-                        ? 'border-2 border-dashed border-indigo-400 dark:border-indigo-500/80 bg-indigo-50/20 dark:bg-indigo-950/20'
-                        : 'border border-slate-200 dark:border-slate-800'
+                        ? 'border-2 border-dashed border-light-primary dark:border-dark-primary bg-light-secondary-container/20 dark:bg-dark-secondary-container/20'
+                        : 'border border-light-outline-variant dark:border-dark-outline-variant'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-2.5 shrink-0">
+                    <div className="flex items-center justify-between gap-2 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 pb-2.5 shrink-0">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full ${getSenderColor(clip.sender)} text-white flex items-center justify-center text-[10px] font-bold shrink-0 shadow-2xs`}>
+                        <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full ${getSenderColor(clip.sender)} text-white flex items-center justify-center text-[10px] font-bold shrink-0`}>
                           {(clip.sender || '?').charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0 flex items-center gap-1.5 leading-none">
-                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                          <span className="text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
                             {clip.sender}
                           </span>
-                          <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" />
-                          <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0 font-medium leading-none">
+                          <span className="w-1 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant shrink-0" />
+                          <span className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 font-medium leading-none">
                             {isUploading 
                               ? (clip.progress >= 100 ? "Syncing..." : "Uploading...") 
                               : (typeof clip.createdAt === 'number' 
@@ -1005,7 +1027,7 @@ export default function Room({ username, setUsername }) {
 
                       <div className="flex items-center gap-1 shrink-0">
                         {isUploading ? (
-                          <div className="flex items-center gap-1.5 text-[11px] font-mono text-indigo-600 dark:text-indigo-400 font-semibold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/50 dark:border-indigo-800/50 leading-none">
+                          <div className="flex items-center gap-1.5 text-[11px] font-mono text-light-on-secondary-container dark:text-dark-on-secondary-container font-semibold px-2 py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container leading-none">
                             <Loader2 className="w-3 h-3 animate-spin shrink-0" />
                             <span>{clip.progress >= 100 ? "Syncing..." : `${clip.progress || 0}%`}</span>
                           </div>
@@ -1015,7 +1037,7 @@ export default function Room({ username, setUsername }) {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteClip(clip.id)}
-                                className="p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded transition cursor-pointer"
+                                className="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-full transition cursor-pointer"
                                 title="Delete Clip (Admin only)"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1026,7 +1048,7 @@ export default function Room({ username, setUsername }) {
                               <a
                                 href={`${clip.file.dataUrl}?download=true`}
                                 download={clip.file.name}
-                                className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded transition cursor-pointer"
+                                className="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-secondary-container/60 dark:hover:bg-dark-secondary-container/60 rounded-full transition cursor-pointer"
                                 title="Download original file"
                               >
                                 <Download className="w-3.5 h-3.5" />
@@ -1037,11 +1059,11 @@ export default function Room({ username, setUsername }) {
                               <button
                                 type="button"
                                 onClick={() => handleCopy(clip.id, clip.content)}
-                                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition cursor-pointer"
+                                className="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container rounded-full transition cursor-pointer"
                                 title="Copy text"
                               >
                                 {copiedId === clip.id ? (
-                                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                                  <Check className="w-3.5 h-3.5 text-accent" />
                                 ) : (
                                   <Copy className="w-3.5 h-3.5" />
                                 )}
@@ -1055,59 +1077,59 @@ export default function Room({ username, setUsername }) {
                     <div className="flex-1 min-h-0 overflow-y-auto sleek-scrollbar flex flex-col justify-start">
                       {clip.file?.isP2P ? (
                         <div className="space-y-2">
-                          <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700/60 flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900/50">
+                          <div className="bg-light-surface-container-low dark:bg-dark-surface-container p-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center shrink-0">
                               <FileText className="w-4 h-4" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                              <p className="text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
                                 {clip.file.name}
                               </p>
-                              <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                              <p className="font-mono text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
                                 {formatFileSize(clip.file.size)}
                               </p>
                             </div>
                           </div>
 
                           {clip.sender === username ? (
-                            <p className="text-[11px] text-slate-400 dark:text-slate-500 px-1 flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                            <p className="text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant px-1 flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
                               Hosting file • Keep tab open
                             </p>
                           ) : (
                             <div>
                               {p2pProgress[clip.id]?.status === 'downloading' ? (
-                                <div className="space-y-1.5 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700">
-                                  <div className="flex justify-between text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                                <div className="space-y-1.5 p-2 bg-light-surface-container-low dark:bg-dark-surface-container rounded-lg border border-light-outline-variant dark:border-dark-outline-variant">
+                                  <div className="flex justify-between text-[11px] font-medium text-light-on-surface dark:text-dark-on-surface">
                                     <span className="flex items-center gap-1.5">
-                                      <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600 dark:text-indigo-400" />
+                                      <Loader2 className="w-3.5 h-3.5 animate-spin text-light-primary dark:text-dark-primary" />
                                       Receiving...
                                     </span>
-                                    <span className="font-mono font-semibold text-indigo-600 dark:text-indigo-400">
+                                    <span className="font-mono font-semibold text-light-primary dark:text-dark-primary">
                                       {p2pProgress[clip.id]?.progress || 0}%
                                     </span>
                                   </div>
-                                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                                  <div className="w-full bg-light-surface-container-high dark:bg-dark-surface-container-highest h-1.5 rounded-full overflow-hidden">
                                     <div
-                                      className="bg-indigo-600 dark:bg-indigo-500 h-full rounded-full transition-all duration-150"
+                                      className="bg-light-primary dark:bg-dark-primary h-full rounded-full transition-all duration-150"
                                       style={{ width: `${p2pProgress[clip.id]?.progress || 0}%` }}
                                     />
                                   </div>
                                 </div>
                               ) : p2pProgress[clip.id]?.status === 'connecting' ? (
-                                <div className="p-2 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600 dark:text-indigo-400" />
+                                <div className="p-2 bg-light-surface-container-low dark:bg-dark-surface-container rounded-lg border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-2 text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin text-light-primary dark:text-dark-primary" />
                                   <span>Connecting to sender...</span>
                                 </div>
                               ) : p2pProgress[clip.id]?.status === 'completed' ? (
-                                <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-600 dark:text-slate-300 font-medium flex items-center justify-between border border-slate-200 dark:border-slate-700">
-                                  <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                                <div className="p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container text-xs text-light-on-surface dark:text-dark-on-surface font-medium flex items-center justify-between border border-light-outline-variant dark:border-dark-outline-variant">
+                                  <span className="flex items-center gap-1.5 text-light-primary dark:text-dark-primary font-semibold">
                                     <Check className="w-3.5 h-3.5" /> Downloaded
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => downloadP2PFile(clip)}
-                                    className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                                    className="text-[11px] text-light-primary dark:text-dark-primary hover:underline cursor-pointer"
                                   >
                                     Re-download
                                   </button>
@@ -1116,7 +1138,7 @@ export default function Room({ username, setUsername }) {
                                 <button
                                   type="button"
                                   onClick={() => downloadP2PFile(clip)}
-                                  className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white text-xs font-semibold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                                  className="w-full py-2 px-3 bg-light-primary dark:bg-dark-primary hover:bg-light-primary-container dark:hover:opacity-90 text-light-on-primary dark:text-dark-on-primary text-xs font-semibold rounded-full flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                                 >
                                   <Download className="w-3.5 h-3.5" />
                                   Download via P2P
@@ -1127,7 +1149,7 @@ export default function Room({ username, setUsername }) {
                         </div>
                       ) : isImage && clip.file?.dataUrl ? (
                         <div className="space-y-2">
-                          <div className="relative rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 max-h-60 flex items-center justify-center">
+                          <div className="relative rounded-lg overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container max-h-60 flex items-center justify-center">
                             <img
                               src={clip.file.dataUrl}
                               alt={clip.file.name}
@@ -1140,19 +1162,19 @@ export default function Room({ username, setUsername }) {
                               </div>
                             )}
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-slate-400">
+                          <div className="flex items-center justify-between text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                             <span className="truncate max-w-[70%] font-medium">{clip.file.name}</span>
-                            <span>{formatFileSize(clip.file.size)}</span>
+                            <span className="font-mono">{formatFileSize(clip.file.size)}</span>
                           </div>
                           {isUploading && (
                             <div className="px-1 space-y-1">
-                              <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                              <div className="w-full bg-light-surface-container-high dark:bg-dark-surface-container-highest h-1.5 rounded-full overflow-hidden">
                                 <div
-                                  className="bg-indigo-600 dark:bg-indigo-500 h-full rounded-full transition-all duration-150 ease-out"
+                                  className="bg-light-primary dark:bg-dark-primary h-full rounded-full transition-all duration-150 ease-out"
                                   style={{ width: `${clip.progress || 0}%` }}
                                 />
                               </div>
-                              <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                              <div className="flex items-center justify-between text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-medium">
                                 <span>{clip.progress >= 100 ? "Syncing to room..." : "Uploading..."}</span>
                                 <span className="font-mono">{clip.progress || 0}%</span>
                               </div>
@@ -1161,13 +1183,13 @@ export default function Room({ username, setUsername }) {
                         </div>
                       ) : isVideo && clip.file?.dataUrl ? (
                         <div className="space-y-2">
-                          <div className="relative rounded-xl overflow-hidden bg-black max-h-64 flex items-center justify-center">
+                          <div className="relative rounded-lg overflow-hidden bg-black max-h-64 flex items-center justify-center">
                             <video
                               src={clip.file.dataUrl}
                               controls
                               playsInline
                               preload="metadata"
-                              className="w-full h-auto max-h-64 rounded-xl"
+                              className="w-full h-auto max-h-64 rounded-lg"
                             />
                             {isUploading && (
                               <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center pointer-events-none">
@@ -1175,19 +1197,19 @@ export default function Room({ username, setUsername }) {
                               </div>
                             )}
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-slate-400">
+                          <div className="flex items-center justify-between text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                             <span className="truncate max-w-[70%] font-medium">{clip.file.name}</span>
-                            <span>{formatFileSize(clip.file.size)}</span>
+                            <span className="font-mono">{formatFileSize(clip.file.size)}</span>
                           </div>
                           {isUploading && (
                             <div className="px-1 space-y-1">
-                              <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                              <div className="w-full bg-light-surface-container-high dark:bg-dark-surface-container-highest h-1.5 rounded-full overflow-hidden">
                                 <div
-                                  className="bg-indigo-600 dark:bg-indigo-500 h-full rounded-full transition-all duration-150 ease-out"
+                                  className="bg-light-primary dark:bg-dark-primary h-full rounded-full transition-all duration-150 ease-out"
                                   style={{ width: `${clip.progress || 0}%` }}
                                 />
                               </div>
-                              <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                              <div className="flex items-center justify-between text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-medium">
                                 <span>{clip.progress >= 100 ? "Syncing to room..." : "Uploading..."}</span>
                                 <span className="font-mono">{clip.progress || 0}%</span>
                               </div>
@@ -1196,8 +1218,8 @@ export default function Room({ username, setUsername }) {
                         </div>
                       ) : isFile && clip.file ? (
                         <div className="space-y-2">
-                          <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700/60 flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-900/50">
+                          <div className="bg-light-surface-container-low dark:bg-dark-surface-container p-3 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center shrink-0">
                               {isUploading ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />
                               ) : (
@@ -1205,10 +1227,10 @@ export default function Room({ username, setUsername }) {
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                              <p className="text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
                                 {clip.file.name}
                               </p>
-                              <p className="text-[10px] text-slate-400 dark:text-slate-500">
+                              <p className="font-mono text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                                 {formatFileSize(clip.file.size)}
                               </p>
                             </div>
@@ -1216,13 +1238,13 @@ export default function Room({ username, setUsername }) {
 
                           {isUploading && (
                             <div className="px-1 space-y-1">
-                              <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                              <div className="w-full bg-light-surface-container-high dark:bg-dark-surface-container-highest h-1.5 rounded-full overflow-hidden">
                                 <div
-                                  className="bg-indigo-600 dark:bg-indigo-500 h-full rounded-full transition-all duration-150 ease-out"
+                                  className="bg-light-primary dark:bg-dark-primary h-full rounded-full transition-all duration-150 ease-out"
                                   style={{ width: `${clip.progress || 0}%` }}
                                 />
                               </div>
-                              <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                              <div className="flex items-center justify-between text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-medium">
                                 <span>{clip.progress >= 100 ? "Syncing to room..." : "Uploading..."}</span>
                                 <span className="font-mono">{clip.progress || 0}%</span>
                               </div>
@@ -1230,16 +1252,16 @@ export default function Room({ username, setUsername }) {
                           )}
                         </div>
                       ) : clipType === 'code' ? (
-                        <div className="bg-slate-950 rounded-xl p-3 text-slate-100 text-xs font-mono overflow-auto sleek-scrollbar leading-relaxed border border-slate-800/80 max-h-64">
+                        <div className="bg-dark-surface-container-lowest rounded-lg p-3 text-dark-on-surface text-xs font-mono overflow-auto sleek-scrollbar leading-relaxed border border-dark-outline-variant max-h-64">
                           <pre><code>{clip.content}</code></pre>
                         </div>
                       ) : clipType === 'link' ? (
-                        <div className="bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/60">
+                        <div className="bg-light-surface-container-low dark:bg-dark-surface-container p-2.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant">
                           <a
                             href={clip.content}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline break-all flex items-center gap-1.5 font-medium"
+                            className="text-xs text-light-primary dark:text-dark-primary hover:underline break-all flex items-center gap-1.5 font-medium"
                           >
                             <LinkIcon className="w-3.5 h-3.5 shrink-0" />
                             <span className="flex-1">{clip.content}</span>
@@ -1247,7 +1269,7 @@ export default function Room({ username, setUsername }) {
                           </a>
                         </div>
                       ) : (
-                        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed wrap-break-word font-sans">
+                        <p className="text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-pre-wrap leading-relaxed wrap-break-word font-body">
                           {clip.content}
                         </p>
                       )}
@@ -1257,7 +1279,14 @@ export default function Room({ username, setUsername }) {
               })}
             </div>
           )}
+          </div>
         </main>
+
+        <div className="shrink-0 px-4 sm:px-6 py-1.5 text-center sm:text-right border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+          <span className="font-body text-[11px] text-light-on-surface-variant/75 dark:text-dark-on-surface-variant/75 select-none">
+            Made with ❤️ by Krish
+          </span>
+        </div>
       </div>
     </div>
   );

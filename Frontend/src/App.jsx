@@ -20,7 +20,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
-      <ToastContainer theme="colored" />
+      <ToastContainer />
       <Routes>
         <Route path="/" element={<Home username={username} setUsername={setUsername} />} />
         <Route path="/room/:roomId" element={<Room username={username} setUsername={setUsername} />} />

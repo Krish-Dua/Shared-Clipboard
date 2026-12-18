@@ -147,20 +147,20 @@ export default function Home({ username, setUsername }) {
         onClose={toggleModal} 
       />
 
-      <header className="shrink-0 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pt-4 pb-1 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
-            <Clipboard className="w-5 h-5" />
+      <header className="shrink-0 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pt-3.5 sm:pt-4 pb-1 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+            <Clipboard className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <span className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">
+          <span className="font-headline text-base sm:text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">
             Shared Clipboard
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <button 
             type="button"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-100 cursor-pointer"
+            className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-100 cursor-pointer"
             title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             onClick={()=>{
               if(theme === "dark"){
@@ -202,21 +202,21 @@ export default function Home({ username, setUsername }) {
         </div>
       </header>
 
-      <main className="w-full max-w-[1080px] mx-auto px-4 sm:px-8 py-3 sm:py-4 flex-1 min-h-0 flex flex-col justify-center gap-5 lg:gap-7">
-        <div className="flex flex-col items-center text-center gap-2.5 max-w-2xl mx-auto">
-          <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+      <main className="w-full max-w-[1080px] mx-auto px-4 sm:px-8 py-6 sm:py-5 flex-1 min-h-0 flex flex-col justify-center gap-6 sm:gap-8 lg:gap-9">
+        <div className="flex flex-col items-center text-center gap-3.5 sm:gap-4 md:gap-5 max-w-2xl mx-auto">
+          <h1 className="font-headline text-[26px] leading-[34px] sm:text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
             Share clipboard snippets{' '}
-            <span className="text-light-primary dark:text-dark-primary underline decoration-light-secondary-container dark:decoration-dark-secondary-container decoration-4 underline-offset-4">
+            <span className="text-light-primary dark:text-dark-primary underline decoration-light-secondary-container dark:decoration-dark-secondary-container decoration-4 underline-offset-4 md:underline-offset-6">
               effortlessly with your team.
             </span>
           </h1>
 
-          <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-xl">
+          <p className="font-body text-sm sm:text-body-lg leading-relaxed text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-xl">
             Paste text, code snippets, or links to share instantly with your team. Everything syncs in real time and auto-cleans 10 minutes after the room is empty.
           </p>
         </div>
 
-        <div className="relative w-full rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-4 sm:p-6">
+        <div className="relative w-full rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3.5 sm:p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
             <div className="flex flex-col h-full">
               <div className="relative z-20 flex justify-center -mb-3" aria-hidden="true">
@@ -227,7 +227,7 @@ export default function Home({ username, setUsername }) {
                 </div>
               </div>
 
-              <div className="relative z-10 flex-1 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-5 pt-7 flex flex-col justify-between gap-4">
+              <div className="relative z-10 flex-1 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-4 pt-6 sm:p-5 sm:pt-7 flex flex-col justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-3.5 mb-2.5">
                     <div className="w-10 h-10 rounded-lg bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center shrink-0">
@@ -315,7 +315,7 @@ export default function Home({ username, setUsername }) {
                 </div>
               </div>
 
-              <div className="relative z-10 flex-1 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-5 pt-7 flex flex-col justify-between gap-4">
+              <div className="relative z-10 flex-1 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-4 pt-6 sm:p-5 sm:pt-7 flex flex-col justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-3.5 mb-2.5">
                     <div className="w-10 h-10 rounded-lg bg-light-surface-container dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
@@ -389,13 +389,19 @@ export default function Home({ username, setUsername }) {
         </div>
       </main>
 
-      <footer className="shrink-0 w-full border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 pt-2.5 pb-1.5">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          <span>Shared Clipboard &bull; Instant Real-Time Sharing</span>
-          <span>No sign-up required &bull; Auto-cleans 10 mins after room is empty</span>
+      <footer className="shrink-0 w-full border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 pt-3 pb-2">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4 font-body text-[11px] sm:text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center sm:text-left">
+          <p className="flex items-center justify-center sm:justify-start gap-1.5">
+            <span className="font-medium text-light-on-surface dark:text-dark-on-surface">Shared Clipboard</span>
+            <span className="text-light-outline dark:text-dark-outline">&middot;</span>
+            <span>Instant Real-Time Sharing</span>
+          </p>
+          <p className="text-light-on-surface-variant/80 dark:text-dark-on-surface-variant/80">
+            No sign-up required <span className="mx-1">&middot;</span> Auto-cleans 10m after empty
+          </p>
         </div>
-        <div className="px-4 sm:px-6 pt-1 text-center sm:text-right">
-          <span className="font-body text-[11px] text-light-on-surface-variant/75 dark:text-dark-on-surface-variant/75 select-none">
+        <div className="px-4 sm:px-8 pt-1.5 text-right">
+          <span className="font-body text-[10px] sm:text-[11px] text-light-on-surface-variant/75 dark:text-dark-on-surface-variant/75 select-none">
             Made with ❤️ by Krish
           </span>
         </div>

@@ -441,7 +441,7 @@ export default function Room({ username, setUsername }) {
 
   function processFiles(files) {
     if (!username) return;
-    const MAX_SERVER_SIZE = 500 * 1024 * 1024; // 500 MB server limit
+    const MAX_SERVER_SIZE = 250 * 1024 * 1024; // 250 MB server limit
     const MAX_BROWSER_SIZE = 2 * 1024 * 1024 * 1024; // 2 GB browser memory limit
 
     files.forEach((file) => {
@@ -631,7 +631,7 @@ export default function Room({ username, setUsername }) {
                 Drop files anywhere to share
               </h3>
               <p className="font-body text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
-                Images, documents, or PDFs up to 500MB each
+                Files up to 2GB (over 250MB stream via P2P)
               </p>
             </div>
           </div>
@@ -954,7 +954,7 @@ export default function Room({ username, setUsername }) {
                     onClick={handlePaperclipClick}
                     disabled={!username}
                     className="flex-1 sm:flex-none justify-center h-8 sm:h-9 px-3 sm:px-3.5 bg-light-surface-container-low dark:bg-dark-surface-container hover:bg-light-secondary-container dark:hover:bg-dark-secondary-container text-light-on-surface dark:text-dark-on-surface hover:text-light-on-secondary-container dark:hover:text-dark-on-secondary-container rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:border-transparent transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-xs font-medium shrink-0"
-                    title="Attach file (up to 2GB; files over 500MB stream via P2P)"
+                    title="Attach file (up to 2GB; files over 250MB stream via P2P)"
                   >
                     <Paperclip className="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" />
                     <span>Attach</span>

@@ -60,7 +60,7 @@ const storage = multer.diskStorage({
 const upload = multer({
   storage,
   limits: {
-    fileSize: 500 * 1024 * 1024, // 500MB per file
+    fileSize: 250 * 1024 * 1024, // 250MB per file
   },
 });
 
@@ -321,7 +321,7 @@ io.on("connection", (socket) => {
     const room = serverRooms.get(socket.room);
     if (!room) return;
 
-    if (clip.file && !clip.file.isP2P && clip.file.size > 500 * 1024 * 1024) return;
+    if (clip.file && !clip.file.isP2P && clip.file.size > 250 * 1024 * 1024) return;
     if (clip.file?.isP2P) {
       clip.senderSocketId = socket.id;
     }
@@ -488,7 +488,7 @@ app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
-// Upload route with 500MB limit per file
+// Upload route with 250MB limit per file
 app.post("/api/upload", (req, res) => {
   const rawRoomId = req.query.roomId || req.body.roomId || "default";
   const safeRoomId = String(rawRoomId).replace(/[^a-zA-Z0-9_-]/g, "");
@@ -499,7 +499,7 @@ app.post("/api/upload", (req, res) => {
 
   upload.single("file")(req, res, (err) => {
     if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
-      return res.status(413).json({ success: false, message: "File exceeds 500MB size limit." });
+      return res.status(413).json({ success: false, message: "File exceeds 250MB size limit." });
     }
     if (err || !req.file) {
       return res.status(400).json({ success: false, message: err?.message || "Upload failed." });
